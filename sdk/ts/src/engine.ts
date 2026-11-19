@@ -1,16 +1,20 @@
 /**
  * 채점 엔진 — 앱이 호출하는 공개 API. 설계: 볼트 `06-AI/수어리 - 채점 SDK 설계 (초안).md`.
  *
- * SDK 0.1은 폴백 전용이다(모델 추론은 0.2에서 추가하며, 이 API는 그대로 유지한다).
+ * 옵션 `model`이 없으면 폴백 전용(0.1과 같음). 있으면 §7 판단(model.ts)을 통과한 단어만 모델로 채점하고
+ * 나머지는 폴백한다. score() 모양은 0.1과 같다.
  */
 import {
   type Frame,
   type TrackInput,
   InvalidInput,
   checkFrame,
+  dynamicTensor,
   recordingDurationMs as durationFromTMs,
   scoreTracks,
+  staticTensor,
 } from "./core.js";
+import { type GateReason, type Labels, type LoadError, type Manifest, type Platform, modelGate, modelScore } from "./model.js";
 import * as S from "./spec.js";
 
 export type WordType = "static" | "dynamic";
@@ -55,15 +59,7 @@ export interface ScoreRequest {
 
 export type ScoreStatus = "ok" | "no_hand" | "insufficient_frames" | "invalid";
 export type ScoreMethod = "model" | "dtw" | "distance";
-export type FallbackReason =
-  | "model_not_configured"
-  | "model_disabled"
-  | "word_not_in_model"
-  | "word_disabled"
-  | "load_failed"
-  | "sha_mismatch"
-  | "spec_mismatch"
-  | "app_version";
+export type FallbackReason = GateReason;
 
 export interface ScoreResult {
   status: ScoreStatus;
@@ -72,7 +68,7 @@ export interface ScoreResult {
   passed: boolean;
   threshold: number;
   method: ScoreMethod | null;
-  /** 모델을 쓰지 않은 이유. 0.1은 항상 "model_not_configured" */
+  /** 모델을 쓰지 않은 이유(모델 채점이면 null). 옵션 model이 없으면 "model_not_configured" */
   fallbackReason: FallbackReason | null;
   /** 폴백에서 좌우 반전 쪽을 썼는지(스펙 §10.5) */
   mirrored: boolean;
@@ -81,13 +77,34 @@ export interface ScoreResult {
   specVersion: string;
   modelVersion: string | null;
   sdkVersion: string;
-  details: { distance?: number; avgCost?: number; pathLength?: number };
+  /** 폴백: distance 또는 avgCost·pathLength / 모델: targetProbability(0~1) */
+  details: { distance?: number; avgCost?: number; pathLength?: number; targetProbability?: number };
+}
+
+/** 모델 런타임 어댑터(TF.js·TFLite). 입력은 [1, 32, 63] float32를 펼친 것(길이 2016), 출력은 로짓 [K] */
+export interface ModelRuntime {
+  predict(input: Float32Array): ArrayLike<number>;
+}
+
+/** 로더가 준비한 모델. 로더는 sha256까지 확인하고, 실패하면 loadError만 채운다 */
+export interface LoadedModel {
+  manifest?: Manifest | null;
+  labels?: Labels | null;
+  runtime?: ModelRuntime | null;
+  loadError?: LoadError | null;
 }
 
 export interface ScoringEngineOptions {
-  /** 0.2에서 쓰는 자리. 0.1은 무시하고 항상 폴백 */
+  /** 로더(다음 단계)에서 쓰는 자리. 지금은 무시한다 */
   manifestUrl?: string;
+  /** false면 항상 폴백(디버깅·비교용) */
   enableModel?: boolean;
+  /** 없으면 폴백 전용 */
+  model?: LoadedModel | null;
+  /** 매니페스트 artifacts에서 고를 플랫폼(기본 "web") */
+  platform?: Platform;
+  /** min_app_version 비교용 앱 버전("1.2.0") */
+  appVersion?: string | null;
 }
 
 /** 스펙 §3: handedness 라벨별 트랙(처음 나타난 순서). 손이 없는 프레임은 버린다. */
@@ -104,14 +121,14 @@ function splitTracks(capture: readonly CapturedFrame[]): TrackInput[] {
   return [...byLabel].map(([label, frames]) => ({ label, frames }));
 }
 
-function emptyResult(status: ScoreStatus): ScoreResult {
+function emptyResult(status: ScoreStatus, fallbackReason: FallbackReason | null = "model_not_configured"): ScoreResult {
   return {
     status,
     score: null,
     passed: false,
     threshold: S.PASS_THRESHOLD,
     method: null,
-    fallbackReason: "model_not_configured",
+    fallbackReason,
     mirrored: false,
     track: null,
     specVersion: S.SPEC_VERSION,
@@ -125,7 +142,7 @@ export class ScoringEngine {
   readonly specVersion = S.SPEC_VERSION;
   readonly sdkVersion = S.SDK_VERSION;
 
-  constructor(_options: ScoringEngineOptions = {}) {}
+  constructor(private readonly options: ScoringEngineOptions = {}) {}
 
   /** 동적 단어 녹화 길이(스펙 §10.3). 기준 시각이 없으면 3000ms */
   recordingDurationMs(word: Pick<WordReference, "referenceTMs">): number {
@@ -146,7 +163,28 @@ export class ScoringEngine {
     word.referenceFrames.forEach(checkFrame);
 
     const tracks = splitTracks(request.capture ?? []);
-    if (tracks.length === 0) return emptyResult("no_hand");
+    let reason = this.modelReason(word.wordKey);
+    if (tracks.length === 0) return emptyResult("no_hand", reason.fallbackReason);
+
+    if (reason.gate?.use) {
+      try {
+        const m = scoreModelTracks(tracks, word.type === "dynamic", this.options.model!, reason.gate.index, reason.gate.temperature);
+        if (m) {
+          return {
+            ...emptyResult("ok", null),
+            score: m.score,
+            passed: m.score >= S.PASS_THRESHOLD,
+            method: "model",
+            track: m.label,
+            modelVersion: reason.gate.modelVersion,
+            details: { targetProbability: m.score / 100 },
+          };
+        }
+        // 쓸 수 있는 트랙이 없으면 폴백도 ok가 아니다 → 아래에서 status만 정한다
+      } catch {
+        reason = { gate: null, fallbackReason: "load_failed" }; // 추론 오류(§7) → 폴백
+      }
+    }
 
     const { best, sawShort } = scoreTracks(word.referenceFrames, tracks, word.type === "dynamic");
     if (best) {
@@ -156,7 +194,7 @@ export class ScoringEngine {
           ? { distance: best.result.distance }
           : { avgCost: best.result.avgCost, pathLength: best.result.pathLength };
       return {
-        ...emptyResult("ok"),
+        ...emptyResult("ok", reason.fallbackReason),
         score,
         passed: score >= S.PASS_THRESHOLD,
         method: best.kind,
@@ -165,6 +203,47 @@ export class ScoringEngine {
         details,
       };
     }
-    return emptyResult(sawShort ? "insufficient_frames" : "invalid");
+    return emptyResult(sawShort ? "insufficient_frames" : "invalid", reason.fallbackReason);
   }
+
+  private modelReason(wordKey: string): { gate: ReturnType<typeof modelGate> | null; fallbackReason: FallbackReason | null } {
+    const { model, platform, appVersion, enableModel } = this.options;
+    if (!model) return { gate: null, fallbackReason: enableModel === false ? "model_disabled" : "model_not_configured" };
+    const gate = modelGate({
+      manifest: model.manifest,
+      labels: model.labels,
+      platform: platform ?? "web",
+      appVersion,
+      wordKey,
+      enableModel,
+      loadError: model.loadError ?? (model.runtime ? null : "load_failed"),
+    });
+    return { gate, fallbackReason: gate.use ? null : gate.reason };
+  }
+}
+
+/** 트랙별 모델 점수 → 최고점(동점이면 먼저 나타난 트랙). 트랙 거르기는 폴백(scoreTracks)과 같다. 추론 오류는 던진다 */
+function scoreModelTracks(
+  tracks: readonly TrackInput[],
+  dynamic: boolean,
+  model: LoadedModel,
+  target: number,
+  temperature: number,
+): { label: string; score: number } | null {
+  let best: { label: string; score: number } | null = null;
+  for (const t of tracks) {
+    if (t.frames.length === 0) continue;
+    try {
+      t.frames.forEach(checkFrame);
+    } catch {
+      continue;
+    }
+    if (dynamic && t.frames.length < S.MIN_DYNAMIC_FRAMES) continue;
+    const tensor = dynamic ? dynamicTensor(t.frames) : staticTensor(t.frames[Math.floor(t.frames.length / 2)]);
+    const logits = model.runtime!.predict(Float32Array.from(tensor.flat()));
+    if (logits.length !== model.labels!.labels.length) throw new Error(`로짓 ${logits.length}개 ≠ 라벨 ${model.labels!.labels.length}개`);
+    const score = modelScore(logits, temperature, target);
+    if (best === null || score > best.score) best = { label: t.label, score };
+  }
+  return best;
 }
