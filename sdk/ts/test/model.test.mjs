@@ -63,11 +63,18 @@ test("engine: 판단 실패 단어는 폴백 + 이유, 모델 버전은 비움",
 });
 
 test("engine: 추론 오류·로짓 개수 불일치 → load_failed 폴백", () => {
-  for (const predict of [() => { throw new Error("boom"); }, () => [1, 2]]) {
+  for (const predict of [() => { throw new Error("boom"); }, () => [1, 2], () => [NaN, 0, 0], () => [Infinity, 0, 0]]) {
     const r = engineWith({ predict }).score(req());
     assert.equal(r.method, "dtw");
     assert.equal(r.fallbackReason, "load_failed");
   }
+});
+
+test("engine: labels index가 로짓 범위 밖 → load_failed 폴백", () => {
+  const labels = { ...base.labels, labels: base.labels.labels.map((l) => (l.word_key === "family/mother" ? { ...l, index: 99 } : l)) };
+  const r = new ScoringEngine({ platform: "ios", model: { manifest: base.manifest, labels, runtime: { predict: () => [0, 0, 0] } } }).score(req());
+  assert.equal(r.method, "dtw");
+  assert.equal(r.fallbackReason, "load_failed");
 });
 
 test("engine: 런타임 없이 매니페스트만 있으면 load_failed, enableModel=false면 model_disabled", () => {

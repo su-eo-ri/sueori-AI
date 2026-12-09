@@ -242,6 +242,10 @@ function scoreModelTracks(
     const tensor = dynamic ? dynamicTensor(t.frames) : staticTensor(t.frames[Math.floor(t.frames.length / 2)]);
     const logits = model.runtime!.predict(Float32Array.from(tensor.flat()));
     if (logits.length !== model.labels!.labels.length) throw new Error(`로짓 ${logits.length}개 ≠ 라벨 ${model.labels!.labels.length}개`);
+    // GPU delegate는 NaN·Infinity를 낼 수 있다 → 추론 오류(§7)로 보고 폴백. labels index가 범위 밖이어도 같다
+    if (!Array.prototype.every.call(logits, Number.isFinite) || !(target >= 0 && target < logits.length)) {
+      throw new Error("로짓에 유한수가 아닌 값이 있거나 라벨 index가 범위 밖");
+    }
     const score = modelScore(logits, temperature, target);
     if (best === null || score > best.score) best = { label: t.label, score };
   }

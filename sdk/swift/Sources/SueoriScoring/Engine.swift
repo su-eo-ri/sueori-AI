@@ -255,6 +255,10 @@ func scoreModelTracks(_ tracks: [Core.TrackInput], _ isDynamic: Bool, _ model: L
         let tensor = isDynamic ? try Core.dynamicTensor(t.frames) : try Core.staticTensor(t.frames[t.frames.count / 2])
         let logits = try model.runtime!.predict(tensor.flatMap { $0.map(Float.init) })
         guard logits.count == k else { throw ModelError(message: "로짓 \(logits.count)개 ≠ 라벨 \(k)개") }
+        // GPU delegate는 NaN·Infinity를 낼 수 있다 → 추론 오류(§7)로 보고 폴백. labels index가 범위 밖이어도 같다
+        guard logits.allSatisfy(\.isFinite), (0..<k).contains(target) else {
+            throw ModelError(message: "로짓에 유한수가 아닌 값이 있거나 라벨 index가 범위 밖")
+        }
         let score = Model.score(logits: logits.map(Double.init), temperature: temperature, target: target)
         if best == nil || score > best!.score { best = (t.label, score) }
     }

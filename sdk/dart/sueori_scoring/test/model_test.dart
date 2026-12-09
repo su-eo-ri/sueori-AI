@@ -107,7 +107,7 @@ void main() {
   });
 
   test('engine: 추론 오류·로짓 개수 불일치 → loadFailed 폴백', () {
-    for (final rt in [FakeRuntime((_) => throw Exception('boom')), FakeRuntime((_) => [1, 2])]) {
+    for (final rt in [FakeRuntime((_) => throw Exception('boom')), FakeRuntime((_) => [1, 2]), FakeRuntime((_) => [double.nan, 0, 0]), FakeRuntime((_) => [double.infinity, 0, 0])]) {
       final r = engineWith(rt).score(req());
       expect(r.method, ScoreMethod.dtw);
       expect(r.fallbackReason, FallbackReason.loadFailed);

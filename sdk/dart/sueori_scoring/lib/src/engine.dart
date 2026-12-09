@@ -274,6 +274,10 @@ class ScoringEngine {
     final tensor = isDynamic ? dynamicTensor(t.frames) : staticTensor(t.frames[t.frames.length ~/ 2]);
     final logits = model.runtime!.predict(Float32List.fromList([for (final v in tensor) ...v]));
     if (logits.length != k) throw StateError('로짓 ${logits.length}개 ≠ 라벨 $k개');
+    // GPU delegate는 NaN·Infinity를 낼 수 있다 → 추론 오류(§7)로 보고 폴백. labels index가 범위 밖이어도 같다
+    if (logits.any((v) => !v.isFinite) || target < 0 || target >= k) {
+      throw StateError('로짓에 유한수가 아닌 값이 있거나 라벨 index가 범위 밖');
+    }
     final score = modelScore(logits, temperature, target);
     if (best == null || score > best.score) best = (label: t.label, score: score);
   }

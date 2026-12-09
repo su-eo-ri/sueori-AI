@@ -116,7 +116,7 @@ final class ModelTests: XCTestCase {
 
     func testInferenceErrorFallsBack() throws {
         struct Boom: Error {}
-        for rt in [FakeRuntime { _ in throw Boom() }, FakeRuntime { _ in [1, 2] }] {
+        for rt in [FakeRuntime { _ in throw Boom() }, FakeRuntime { _ in [1, 2] }, FakeRuntime { _ in [.nan, 0, 0] }, FakeRuntime { _ in [.infinity, 0, 0] }] {
             let r = try engine(rt).score(req())
             XCTAssertEqual(r.method, .dtw)
             XCTAssertEqual(r.fallbackReason, .loadFailed)

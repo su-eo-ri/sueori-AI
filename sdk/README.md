@@ -81,6 +81,8 @@ Dart(`ScoringEngine().score(ScoreRequest(...))`)와 Swift(`try ScoringEngine().s
 ### 모델 채점 (0.2 준비 — 미출시)
 엔진에 로더가 준비한 모델을 넘기면, 스펙 §7 판단을 통과한 단어만 모델로 채점하고 나머지는 폴백한다(`fallbackReason`에 이유).
 로더(매니페스트·labels 다운로드, sha256 확인)와 런타임 어댑터(TF.js·LiteRT)는 다음 단계다.
+- 추론이 던지거나, 로짓 개수가 라벨 수와 다르거나, 로짓에 NaN·Infinity가 있거나(GPU delegate), labels index가 로짓 범위 밖이면 `load_failed`로 폴백한다.
+- 판단을 통과했지만 쓸 수 있는 트랙이 없으면(손 없음·프레임 부족 등) 폴백하지 않으므로 `fallbackReason`은 `null`이고, 이유는 `status`로 본다.
 
 ```ts
 const engine = new ScoringEngine({
