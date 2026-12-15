@@ -2,6 +2,16 @@
 
 채점 SDK(TS·Dart·Swift)는 같은 버전으로 함께 올린다(lockstep). 바뀌지 않은 언어는 "변경 없음"으로 적는다.
 
+## 미출시 (0.2 준비)
+
+모델 채점 코어. 런타임(TF.js·LiteRT) 어댑터와 로더(매니페스트 다운로드·sha256)는 다음 단계라 아직 실제 모델로는 채점하지 않는다.
+
+- **공통**: 모델 사용 판단(스펙 §7·§7.0·§7.1 — enabled, spec_version, min_app_version, disabled_words, labels에 없는 단어)과 모델 점수(§6 `100·softmax(z/τ)[target]`). 엔진 옵션 `model`(manifest·labels·runtime·loadError)·`platform`·`appVersion`. 판단을 통과한 단어만 `method: "model"`, 나머지는 폴백하고 `fallbackReason`에 이유. 추론 오류·로짓 개수 불일치·로짓의 NaN·Infinity·labels index 범위 밖은 `load_failed`로 폴백. `model`이 없으면 0.1과 같음(단, `enableModel: false`면 이유가 `model_disabled`)
+- 세 SDK 공통 케이스 `vectors/model-gate-cases.json`(판단 23개, 점수 5개, 합성)
+- **TS**: `modelGate`·`modelScore`, `ModelRuntime`·`LoadedModel` 타입. 플랫폼 기본값 `web`
+- **Dart**: `modelGate`·`modelScore`, `ModelRuntime`·`LoadedModel`. `FallbackReason`에 공통 문자열 `wire`. 플랫폼 기본값 `android`
+- **Swift**: `Model.gate`·`Model.score`, `Manifest`·`Labels`(Decodable), `ModelRuntime`·`LoadedModel`. 플랫폼 기본값 `.ios`
+
 ## v0.1.0 — 2026-10-18
 
 첫 릴리스. 폴백 전용(모델 추론 없음), 스펙 `ai-io-v1`.

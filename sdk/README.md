@@ -72,11 +72,26 @@ Dart(`ScoringEngine().score(ScoreRequest(...))`)와 Swift(`try ScoringEngine().s
 | `status` | `ok` / `no_hand` / `insufficient_frames`(동적 유효 프레임 < 8) / `invalid`(좌표 이상) |
 | `score`, `passed`, `threshold` | 0~100, `score ≥ 80`, 80 |
 | `method` | `dtw` / `distance` (0.2부터 `model`) |
-| `fallbackReason` | 모델을 쓰지 않은 이유. 0.1은 항상 `model_not_configured` |
+| `fallbackReason` | 모델을 쓰지 않은 이유(모델 채점이면 `null`). 옵션 `model`이 없으면 `model_not_configured` |
 | `mirrored` | 좌우 반전 쪽으로 채점했는지(왼손) |
 | `track` | 채점에 쓴 손(handedness 라벨) |
 | `specVersion`, `modelVersion`, `sdkVersion` | 결과 저장(BE)용 |
-| `details` | `distance` 또는 `avgCost`·`pathLength` |
+| `details` | `distance` 또는 `avgCost`·`pathLength` / 모델: `targetProbability` |
+
+### 모델 채점 (0.2 준비 — 미출시)
+엔진에 로더가 준비한 모델을 넘기면, 스펙 §7 판단을 통과한 단어만 모델로 채점하고 나머지는 폴백한다(`fallbackReason`에 이유).
+로더(매니페스트·labels 다운로드, sha256 확인)와 런타임 어댑터(TF.js·LiteRT)는 다음 단계다.
+- 추론이 던지거나, 로짓 개수가 라벨 수와 다르거나, 로짓에 NaN·Infinity가 있거나(GPU delegate), labels index가 로짓 범위 밖이면 `load_failed`로 폴백한다.
+- 판단을 통과했지만 쓸 수 있는 트랙이 없으면(손 없음·프레임 부족 등) 폴백하지 않으므로 `fallbackReason`은 `null`이고, 이유는 `status`로 본다.
+
+```ts
+const engine = new ScoringEngine({
+  platform: "web",            // 매니페스트 artifacts 키. Dart 기본 "android", Swift 기본 .ios
+  appVersion: "1.2.0",        // min_app_version 비교용
+  model: { manifest, labels, runtime }, // runtime.predict(Float32Array(32×63)) → 로짓. 로더 실패면 { loadError: "sha_mismatch" }
+});
+```
+판단 순서와 케이스: `vectors/model-gate-cases.json`(세 SDK 공통).
 
 기준 데이터가 잘못되면(빈 배열, 좌표 21개가 아님, NaN) 예외를 던진다(TS·Swift `InvalidInput`, Dart `InvalidInput`). 사용자 입력 문제는 예외가 아니라 `status`로 돌려준다.
 
