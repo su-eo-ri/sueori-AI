@@ -125,6 +125,7 @@ final class ModelTests: XCTestCase {
 
     func testMissingRuntimeAndDisabled() throws {
         XCTAssertEqual(try engine(nil).score(req()).fallbackReason, .loadFailed)
+        XCTAssertEqual(try engine(nil).score(req("family/brother")).fallbackReason, .wordNotInModel) // 런타임은 쓸 단어에서만 필요
         XCTAssertEqual(try engine(FakeRuntime { _ in [0, 0, 0] }, enableModel: false).score(req()).fallbackReason, .modelDisabled)
     }
 

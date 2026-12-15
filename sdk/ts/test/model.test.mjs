@@ -79,6 +79,7 @@ test("engine: labels index가 로짓 범위 밖 → load_failed 폴백", () => {
 
 test("engine: 런타임 없이 매니페스트만 있으면 load_failed, enableModel=false면 model_disabled", () => {
   assert.equal(engineWith(null).score(req()).fallbackReason, "load_failed");
+  assert.equal(engineWith(null).score(req("family/brother")).fallbackReason, "word_not_in_model"); // 런타임은 쓸 단어에서만 필요
   assert.equal(engineWith({ predict: () => [0, 0, 0] }, { enableModel: false }).score(req()).fallbackReason, "model_disabled");
 });
 

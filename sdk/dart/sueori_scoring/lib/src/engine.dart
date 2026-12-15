@@ -211,8 +211,10 @@ class ScoringEngine {
         appVersion: appVersion,
         wordKey: word.wordKey,
         enableModel: enableModel,
-        loadError: m.loadError ?? (m.runtime == null ? FallbackReason.loadFailed : null),
+        loadError: m.loadError,
       );
+      // 로더는 이 플랫폼에서 꺼진 모델을 내려받지 않는다 → 런타임이 없다는 건 모델을 쓸 단어에서만 오류다
+      if (gate.reason == null && m.runtime == null) gate = const GateResult.fallback(FallbackReason.loadFailed);
       reason = gate.reason;
     }
     if (byLabel.isEmpty) return ScoreResult(status: ScoreStatus.noHand, fallbackReason: reason);

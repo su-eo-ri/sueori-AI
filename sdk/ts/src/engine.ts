@@ -95,7 +95,7 @@ export interface LoadedModel {
 }
 
 export interface ScoringEngineOptions {
-  /** 로더(다음 단계)에서 쓰는 자리. 지금은 무시한다 */
+  /** 쓰지 않는다(0.1 호환용). 원격 모델은 `sueori-scoring/tfjs`의 `loadWebModel`로 받아 `model`에 넘긴다 */
   manifestUrl?: string;
   /** false면 항상 폴백(디버깅·비교용) */
   enableModel?: boolean;
@@ -209,15 +209,17 @@ export class ScoringEngine {
   private modelReason(wordKey: string): { gate: ReturnType<typeof modelGate> | null; fallbackReason: FallbackReason | null } {
     const { model, platform, appVersion, enableModel } = this.options;
     if (!model) return { gate: null, fallbackReason: enableModel === false ? "model_disabled" : "model_not_configured" };
-    const gate = modelGate({
+    let gate = modelGate({
       manifest: model.manifest,
       labels: model.labels,
       platform: platform ?? "web",
       appVersion,
       wordKey,
       enableModel,
-      loadError: model.loadError ?? (model.runtime ? null : "load_failed"),
+      loadError: model.loadError ?? null,
     });
+    // 로더는 이 플랫폼에서 꺼진 모델을 내려받지 않는다 → 런타임이 없다는 건 모델을 쓸 단어에서만 오류다
+    if (gate.use && !model.runtime) gate = { use: false, reason: "load_failed" };
     return { gate, fallbackReason: gate.use ? null : gate.reason };
   }
 }

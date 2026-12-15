@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./tfjs": {
+      "types": "./dist/tfjs.d.ts",
+      "import": "./dist/tfjs.js"
     }
   },
   "files": [
@@ -23,7 +27,16 @@
     "test": "npm run build && node --test test/*.test.mjs"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@tensorflow/tfjs": "4.22.0"
   },
-  "private": true
+  "private": true,
+  "peerDependencies": {
+    "@tensorflow/tfjs": "^4.22.0"
+  },
+  "peerDependenciesMeta": {
+    "@tensorflow/tfjs": {
+      "optional": true
+    }
+  }
 }
