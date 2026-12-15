@@ -80,7 +80,17 @@ Dart(`ScoringEngine().score(ScoreRequest(...))`)와 Swift(`try ScoringEngine().s
 
 ### 모델 채점 (0.2 준비 — 미출시)
 엔진에 로더가 준비한 모델을 넘기면, 스펙 §7 판단을 통과한 단어만 모델로 채점하고 나머지는 폴백한다(`fallbackReason`에 이유).
-로더(매니페스트·labels 다운로드, sha256 확인)와 런타임 어댑터(TF.js·LiteRT)는 다음 단계다.
+웹은 `sueori-scoring/tfjs`의 `loadWebModel`이 로더와 TF.js 어댑터를 함께 맡는다. Android·iOS(LiteRT) 어댑터는 다음 단계다.
+- 런타임이 없으면 **모델을 쓸 단어에서만** `load_failed`다. 꺼진 플랫폼·앱 버전 미달·labels에 없는 단어는 그 이유로 폴백한다.
+
+```ts
+import * as tf from "@tensorflow/tfjs";      // optional peer dependency(^4.22). 0.1만 쓰는 앱은 설치하지 않아도 된다
+import { loadWebModel } from "sueori-scoring/tfjs";
+const model = await loadWebModel({ manifestUrl, tf, appVersion: "1.2.0" }); // 던지지 않는다. 실패는 model.loadError
+```
+- 순서: 매니페스트 → labels(sha256) → 이 플랫폼에서 쓸 수 있을 때만 `artifacts.web.files` 전부(sha256) → TF.js 로드. 꺼져 있으면 모델 파일을 받지 않는다
+- sha256 불일치 → `sha_mismatch`, 네트워크·파싱·`files`에 없는 샤드 → `load_failed`
+- sha256은 Web Crypto를 쓴다(브라우저는 https·localhost 보안 컨텍스트, Node ≥19 — Node 18은 `globalThis.crypto = require("node:crypto").webcrypto`)
 - 추론이 던지거나, 로짓 개수가 라벨 수와 다르거나, 로짓에 NaN·Infinity가 있거나(GPU delegate), labels index가 로짓 범위 밖이면 `load_failed`로 폴백한다.
 - 판단을 통과했지만 쓸 수 있는 트랙이 없으면(손 없음·프레임 부족 등) 폴백하지 않으므로 `fallbackReason`은 `null`이고, 이유는 `status`로 본다.
 

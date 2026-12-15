@@ -203,9 +203,10 @@ public final class ScoringEngine {
         var gate: GateResult? = nil
         var reason: FallbackReason?
         if let m = model {
-            let g = Model.gate(manifest: m.manifest, labels: m.labels, platform: platform, appVersion: appVersion,
-                               wordKey: word.wordKey, enableModel: enableModel,
-                               loadError: m.loadError ?? (m.runtime == nil ? .loadFailed : nil))
+            var g = Model.gate(manifest: m.manifest, labels: m.labels, platform: platform, appVersion: appVersion,
+                               wordKey: word.wordKey, enableModel: enableModel, loadError: m.loadError)
+            // 로더는 이 플랫폼에서 꺼진 모델을 내려받지 않는다 → 런타임이 없다는 건 모델을 쓸 단어에서만 오류다
+            if case .use = g, m.runtime == nil { g = .fallback(.loadFailed) }
             gate = g
             if case let .fallback(r) = g { reason = r }
         } else {

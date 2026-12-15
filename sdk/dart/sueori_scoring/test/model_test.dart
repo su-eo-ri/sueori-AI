@@ -116,6 +116,7 @@ void main() {
 
   test('engine: 런타임 없이 매니페스트만 있으면 loadFailed, enableModel=false면 modelDisabled', () {
     expect(engineWith(null).score(req()).fallbackReason, FallbackReason.loadFailed);
+    expect(engineWith(null).score(req('family/brother')).fallbackReason, FallbackReason.wordNotInModel); // 런타임은 쓸 단어에서만 필요
     expect(engineWith(FakeRuntime((_) => [0, 0, 0]), enableModel: false).score(req()).fallbackReason,
         FallbackReason.modelDisabled);
   });
