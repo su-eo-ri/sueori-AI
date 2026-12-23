@@ -4,7 +4,10 @@
 
 ## 미출시 (0.2 준비)
 
-모델 채점 코어 + 웹 로더. Android·iOS(LiteRT) 어댑터와 로더는 다음 단계다.
+모델 채점 코어 + 웹·Android 로더. iOS(LiteRT) 어댑터와 로더는 다음 단계다.
+
+- **Dart(새 패키지)**: `sueori_scoring_tflite` — `loadAndroidModel({manifestUrl, appVersion?, fetch?, createRuntime?})`. 웹 로더와 같은 순서로 매니페스트·labels·`artifacts.android.files` sha256을 확인하고 LiteRT(`flutter_litert` 4.3.0 고정) Interpreter로 로드한다. 실패는 `loadError`(`sha_mismatch`/`load_failed`)로 알리고, 꺼진 플랫폼이면 모델 파일을 받지 않는다. 입력 `[1, 32, 63]`이 아니면 `load_failed`. 코어 `sueori_scoring`은 의존성 0 그대로
+- **문서**: 모델을 쓰지 않는 앱(`enableModel: false`)은 로더를 호출하지 않는다(PR #21 CTO 비차단 의견)
 
 - **TS**: 엔트리 `sueori-scoring/tfjs` — `loadWebModel({ manifestUrl, tf, appVersion?, fetch? })`. 매니페스트·labels·`artifacts.web.files` sha256 확인 후 TF.js로 로드, 실패는 `loadError`(`sha_mismatch`/`load_failed`). 꺼진 플랫폼이면 모델 파일을 받지 않는다. `@tensorflow/tfjs` ^4.22는 optional peer dependency
 - **공통(동작 변화)**: 런타임 없는 `LoadedModel`은 모델을 쓸 단어에서만 `load_failed`. 그 밖의 단어는 원래 이유(`model_disabled`·`app_version`·`word_not_in_model` 등)로 폴백

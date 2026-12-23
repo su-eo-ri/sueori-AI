@@ -60,6 +60,22 @@ jobs:
       - run: dart analyze --fatal-infos
       - run: dart test
 
+  dart-tflite:
+    # Android 로더·LiteRT 어댑터(별도 패키지, Flutter 필요). 테스트는 가짜 런타임이라 네이티브 라이브러리 없이 돈다
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/dart/sueori_scoring_tflite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1  # 로컬 검증 버전과 같게 고정
+      - run: flutter pub get
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+
   swift:
     # 폴백 SDK는 Foundation·XCTest만 써서 Linux(공식 Swift 이미지)에서 돈다. Apple 전용 target(LiteRT)이 생기면 그 부분만 macOS job으로 둔다
     runs-on: ubuntu-latest
