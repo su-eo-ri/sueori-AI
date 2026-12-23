@@ -11,14 +11,14 @@
 | Swift 모델 로더 (iOS, 0.2) | `SueoriScoringModel` | `sdk/swift/Sources/SueoriScoringModel` (Apple 전용) |
 
 - 스펙: `ai-io-v1` (볼트 `06-AI/수어리 - 모델 입출력 스펙.md`)
-- 세 SDK는 **같은 버전으로 함께 올린다**(lockstep). 레포 태그 `v0.1.0` 하나가 세 SDK의 버전이다
+- 세 SDK는 **같은 버전으로 함께 올린다**(lockstep). 레포 태그(`v0.2.0` 등) 하나가 세 SDK의 버전이다
 - **0.1 = 폴백 전용**(DTW/거리, v1 좌우 반전). 0.2에서 모델 추론을 추가해도 API는 그대로다
 
 ## 설치
 
 **TypeScript** — GitHub Release에 첨부된 tarball(npm 레지스트리에 공개하지 않음)
 ```bash
-npm install https://github.com/su-eo-ri/sueori-AI/releases/download/v0.1.0/sueori-scoring-0.1.0.tgz
+npm install https://github.com/su-eo-ri/sueori-AI/releases/download/v0.2.0/sueori-scoring-0.2.0.tgz
 ```
 
 **Dart / Flutter** — `pubspec.yaml`
@@ -27,14 +27,14 @@ dependencies:
   sueori_scoring:
     git:
       url: https://github.com/su-eo-ri/sueori-AI.git
-      ref: v0.1.0
+      ref: v0.2.0
       path: sdk/dart/sueori_scoring
 ```
 모델 채점(0.2)을 쓰는 Android 앱은 `sueori_scoring_tflite`를 같은 `ref`로 추가한다(`path: sdk/dart/sueori_scoring_tflite`). 코어는 같은 커밋에서 함께 받아진다.
 
-**Swift** — Xcode "Add Package Dependency" → `https://github.com/su-eo-ri/sueori-AI.git`, 버전 `0.1.0`
+**Swift** — Xcode "Add Package Dependency" → `https://github.com/su-eo-ri/sueori-AI.git`, 버전 `0.2.0`
 ```swift
-.package(url: "https://github.com/su-eo-ri/sueori-AI.git", from: "0.1.0")
+.package(url: "https://github.com/su-eo-ri/sueori-AI.git", from: "0.2.0")
 // target: .product(name: "SueoriScoring", package: "sueori-AI")
 ```
 모델 채점(0.2)을 쓰는 iOS 앱은 같은 패키지의 `SueoriScoringModel` product를 추가한다. LiteRT-Swift 2.3.0이 함께 받아진다. 폴백만 쓰는 앱도 SwiftPM이 LiteRT 패키지를 resolve한다(빌드에는 들어가지 않음).
@@ -82,7 +82,7 @@ Dart(`ScoringEngine().score(ScoreRequest(...))`)와 Swift(`try ScoringEngine().s
 | `specVersion`, `modelVersion`, `sdkVersion` | 결과 저장(BE)용 |
 | `details` | `distance` 또는 `avgCost`·`pathLength` / 모델: `targetProbability` |
 
-### 모델 채점 (0.2 준비 — 미출시)
+### 모델 채점 (0.2)
 엔진에 로더가 준비한 모델을 넘기면, 스펙 §7 판단을 통과한 단어만 모델로 채점하고 나머지는 폴백한다(`fallbackReason`에 이유).
 웹은 `sueori-scoring/tfjs`의 `loadWebModel`, Android는 `sueori_scoring_tflite`의 `loadAndroidModel`, iOS는 `SueoriScoringModel`의 `ModelLoader.loadIOSModel`이 로더와 런타임 어댑터를 함께 맡는다.
 - 모델을 쓰지 않는 앱(`enableModel: false`)은 로더를 호출하지 않는다. 매니페스트와 모델 파일을 받을 이유가 없다.
