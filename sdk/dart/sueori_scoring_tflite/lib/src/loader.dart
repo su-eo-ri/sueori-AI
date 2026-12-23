@@ -19,6 +19,9 @@ typedef CreateRuntime = ModelRuntime Function(Uint8List modelBytes);
 const _platform = 'android';
 const _modelFile = 'model.tflite';
 
+/// 요청 하나의 제한 시간(CTO PR #27 비차단 ③). 세 로더가 같은 값을 쓴다
+const loadTimeout = Duration(seconds: 15);
+
 class _Sha implements Exception {}
 
 /// LiteRT Interpreter 어댑터. 입력 [1, 32, 63] float32(펼친 2016개) → 로짓 [K]
@@ -45,8 +48,10 @@ class LiteRtRuntime implements ModelRuntime {
   void close() => _net.close();
 }
 
-Future<Uint8List> _httpGet(Uri url) async {
-  final client = HttpClient();
+Future<Uint8List> _httpGet(Uri url) => _httpGetNoTimeout(url).timeout(loadTimeout);
+
+Future<Uint8List> _httpGetNoTimeout(Uri url) async {
+  final client = HttpClient()..connectionTimeout = loadTimeout;
   try {
     final res = await (await client.getUrl(url)).close();
     if (res.statusCode < 200 || res.statusCode >= 300) throw HttpException('HTTP ${res.statusCode}', uri: url);

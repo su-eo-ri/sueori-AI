@@ -77,10 +77,18 @@ jobs:
       - run: flutter test
 
   swift:
-    # 폴백 SDK는 Foundation·XCTest만 써서 Linux(공식 Swift 이미지)에서 돈다. Apple 전용 target(LiteRT)이 생기면 그 부분만 macOS job으로 둔다
+    # 폴백 SDK는 Foundation·XCTest만 써서 Linux(공식 Swift 이미지)에서 돈다. 모델 로더(LiteRT)는 Package.swift가 Apple 호스트에서만 추가한다
     runs-on: ubuntu-latest
     container: swift:6.2
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test
+
+  swift-model:
+    # iOS 모델 로더 + LiteRT 어댑터(Apple 전용 xcframework) — 이 target만 macOS에서 돈다(CTO PR #25 조건)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test --filter SueoriScoringModelTests
