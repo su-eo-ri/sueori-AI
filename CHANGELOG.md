@@ -4,7 +4,10 @@
 
 ## 미출시 (0.2 준비)
 
-모델 채점 코어. 런타임(TF.js·LiteRT) 어댑터와 로더(매니페스트 다운로드·sha256)는 다음 단계라 아직 실제 모델로는 채점하지 않는다.
+모델 채점 코어 + 웹 로더. Android·iOS(LiteRT) 어댑터와 로더는 다음 단계다.
+
+- **TS**: 엔트리 `sueori-scoring/tfjs` — `loadWebModel({ manifestUrl, tf, appVersion?, fetch? })`. 매니페스트·labels·`artifacts.web.files` sha256 확인 후 TF.js로 로드, 실패는 `loadError`(`sha_mismatch`/`load_failed`). 꺼진 플랫폼이면 모델 파일을 받지 않는다. `@tensorflow/tfjs` ^4.22는 optional peer dependency
+- **공통(동작 변화)**: 런타임 없는 `LoadedModel`은 모델을 쓸 단어에서만 `load_failed`. 그 밖의 단어는 원래 이유(`model_disabled`·`app_version`·`word_not_in_model` 등)로 폴백
 
 - **공통**: 모델 사용 판단(스펙 §7·§7.0·§7.1 — enabled, spec_version, min_app_version, disabled_words, labels에 없는 단어)과 모델 점수(§6 `100·softmax(z/τ)[target]`). 엔진 옵션 `model`(manifest·labels·runtime·loadError)·`platform`·`appVersion`. 판단을 통과한 단어만 `method: "model"`, 나머지는 폴백하고 `fallbackReason`에 이유. 추론 오류·로짓 개수 불일치·로짓의 NaN·Infinity·labels index 범위 밖은 `load_failed`로 폴백. `model`이 없으면 0.1과 같음(단, `enableModel: false`면 이유가 `model_disabled`)
 - 세 SDK 공통 케이스 `vectors/model-gate-cases.json`(판단 23개, 점수 5개, 합성)
