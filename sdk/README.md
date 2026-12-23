@@ -6,6 +6,7 @@
 |---|---|---|
 | TypeScript (웹, React) | `sueori-scoring` | `sdk/ts` |
 | Dart (Android, Flutter) | `sueori_scoring` | `sdk/dart/sueori_scoring` |
+| Dart 모델 로더 (Android, 0.2) | `sueori_scoring_tflite` | `sdk/dart/sueori_scoring_tflite` |
 | Swift (iOS) | `SueoriScoring` | `sdk/swift` (루트 `Package.swift`) |
 
 - 스펙: `ai-io-v1` (볼트 `06-AI/수어리 - 모델 입출력 스펙.md`)
@@ -28,6 +29,7 @@ dependencies:
       ref: v0.1.0
       path: sdk/dart/sueori_scoring
 ```
+모델 채점(0.2)을 쓰는 Android 앱은 `sueori_scoring_tflite`를 같은 `ref`로 추가한다(`path: sdk/dart/sueori_scoring_tflite`). 코어는 같은 커밋에서 함께 받아진다.
 
 **Swift** — Xcode "Add Package Dependency" → `https://github.com/su-eo-ri/sueori-AI.git`, 버전 `0.1.0`
 ```swift
@@ -80,7 +82,8 @@ Dart(`ScoringEngine().score(ScoreRequest(...))`)와 Swift(`try ScoringEngine().s
 
 ### 모델 채점 (0.2 준비 — 미출시)
 엔진에 로더가 준비한 모델을 넘기면, 스펙 §7 판단을 통과한 단어만 모델로 채점하고 나머지는 폴백한다(`fallbackReason`에 이유).
-웹은 `sueori-scoring/tfjs`의 `loadWebModel`이 로더와 TF.js 어댑터를 함께 맡는다. Android·iOS(LiteRT) 어댑터는 다음 단계다.
+웹은 `sueori-scoring/tfjs`의 `loadWebModel`, Android는 `sueori_scoring_tflite`의 `loadAndroidModel`이 로더와 런타임 어댑터를 함께 맡는다. iOS(LiteRT) 어댑터는 다음 단계다.
+- 모델을 쓰지 않는 앱(`enableModel: false`)은 로더를 호출하지 않는다. 매니페스트와 모델 파일을 받을 이유가 없다.
 - 런타임이 없으면 **모델을 쓸 단어에서만** `load_failed`다. 꺼진 플랫폼·앱 버전 미달·labels에 없는 단어는 그 이유로 폴백한다.
 
 ```ts
@@ -90,6 +93,13 @@ const model = await loadWebModel({ manifestUrl, tf, appVersion: "1.2.0" }); // �
 ```
 - 순서: 매니페스트 → labels(sha256) → 이 플랫폼에서 쓸 수 있을 때만 `artifacts.web.files` 전부(sha256) → TF.js 로드. 꺼져 있으면 모델 파일을 받지 않는다
 - sha256 불일치 → `sha_mismatch`, 네트워크·파싱·`files`에 없는 샤드 → `load_failed`
+- Android도 순서와 폴백 이유가 같다(`artifacts.android.files`에 `model.tflite` 필수):
+  ```dart
+  import 'package:sueori_scoring_tflite/sueori_scoring_tflite.dart';
+  final model = await loadAndroidModel(manifestUrl: Uri.parse(url), appVersion: '1.2.0'); // 던지지 않는다
+  final engine = ScoringEngine(appVersion: '1.2.0', model: model);
+  ```
+  LiteRT는 `flutter_litert` 4.3.0(Google 공식, `tflite_flutter` 후속)을 쓴다. 입력이 `[1, 32, 63]`이 아닌 변환본은 `load_failed`다
 - sha256은 Web Crypto를 쓴다(브라우저는 https·localhost 보안 컨텍스트, Node ≥19 — Node 18은 `globalThis.crypto = require("node:crypto").webcrypto`)
 - 추론이 던지거나, 로짓 개수가 라벨 수와 다르거나, 로짓에 NaN·Infinity가 있거나(GPU delegate), labels index가 로짓 범위 밖이면 `load_failed`로 폴백한다.
 - 판단을 통과했지만 쓸 수 있는 트랙이 없으면(손 없음·프레임 부족 등) 폴백하지 않으므로 `fallbackReason`은 `null`이고, 이유는 `status`로 본다.
