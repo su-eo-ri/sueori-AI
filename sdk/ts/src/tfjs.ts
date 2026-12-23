@@ -26,6 +26,9 @@ export interface LoadWebModelOptions {
 
 class Sha extends Error {}
 
+/** 요청 하나의 제한 시간(CTO PR #27 비차단 ③). 세 로더가 같은 값을 쓴다 */
+export const LOAD_TIMEOUT_MS = 15_000;
+
 async function hex(buf: ArrayBuffer): Promise<string> {
   const d = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", buf));
   return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -34,7 +37,7 @@ async function hex(buf: ArrayBuffer): Promise<string> {
 export async function loadWebModel(options: LoadWebModelOptions): Promise<LoadedModel> {
   const fetch = options.fetch ?? globalThis.fetch;
   const get = async (url: string): Promise<ArrayBuffer> => {
-    const r = await fetch(url);
+    const r = await fetch(url, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r.arrayBuffer();
   };

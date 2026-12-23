@@ -23,3 +23,23 @@ let package = Package(
         ),
     ]
 )
+
+// 모델 로더 + LiteRT 어댑터(SDK 0.2) — LiteRT-Swift는 Apple xcframework라 Apple 호스트에서만 추가한다.
+// Linux(CI swift job)에서는 이 블록이 없어서 폴백 SDK만 빌드·테스트한다. 폴백만 쓰는 앱도 LiteRT 패키지는 받아진다(SwiftPM은
+// 쓰지 않는 product의 의존성도 resolve함, 2026-11-17 확인).
+#if canImport(Darwin)
+package.dependencies.append(.package(url: "https://github.com/google-ai-edge/LiteRT-Swift.git", exact: "2.3.0"))
+package.products.append(.library(name: "SueoriScoringModel", targets: ["SueoriScoringModel"]))
+package.targets += [
+    .target(
+        name: "SueoriScoringModel",
+        dependencies: ["SueoriScoring", .product(name: "LiteRT", package: "LiteRT-Swift")],
+        path: "sdk/swift/Sources/SueoriScoringModel"
+    ),
+    .testTarget(
+        name: "SueoriScoringModelTests",
+        dependencies: ["SueoriScoringModel", "SueoriScoring"],
+        path: "sdk/swift/Tests/SueoriScoringModelTests"
+    ),
+]
+#endif
