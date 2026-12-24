@@ -3,7 +3,7 @@
  * 세 SDK(TS·Dart·Swift)와 Python 기준 구현이 같은 값을 쓴다(tests/test_sdk_versions.py가 확인).
  */
 export const SPEC_VERSION = "ai-io-v1";
-export const SDK_VERSION = "0.1.0";
+export const SDK_VERSION = "0.2.0";
 
 export const NUM_LANDMARKS = 21;
 export const FEATURES = 63;

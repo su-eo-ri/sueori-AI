@@ -1,6 +1,6 @@
 {
   "name": "sueori-scoring",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "수어리 채점 SDK (온디바이스) — 스펙 ai-io-v1. 앱은 score() 하나만 호출한다",
   "type": "module",
   "main": "./dist/index.js",
