@@ -51,3 +51,6 @@ sdk/dart/**/pubspec.lock
 .build/
 .swiftpm/
 Package.resolved
+
+# 통합 테스트 템플릿 복사본(tools/integration/README.md) — 실행 뒤 지우는 걸 잊어도 커밋되지 않게
+sdk/swift/Tests/SueoriScoringModelTests/IntegrationTests.swift
