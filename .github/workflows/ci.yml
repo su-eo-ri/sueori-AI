@@ -11,7 +11,16 @@ permissions:
   contents: read
 
 jobs:
+  # macOS arm64 호스티드 러너가 용량 부족으로 자주 할당되지 않아(2026-11~12), macOS에는 꼭 필요한 단계만 남긴다(CTO 2026-12-24).
   python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run pytest -q
+
+  vectors:
     # 벡터는 macOS arm64 / Python 3.11에서 생성했다. exp의 마지막 비트가 libm마다 다를 수 있어
     # `gen_vectors --check`(문자열 완전 일치)는 생성 환경과 같은 macOS에서 돌린다.
     runs-on: macos-latest
@@ -20,7 +29,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
       - run: uv run python tools/gen_vectors.py --check
-      - run: uv run pytest -q
 
   ts:
     runs-on: ubuntu-latest
@@ -52,9 +60,35 @@ jobs:
       - run: dart analyze --fatal-infos
       - run: dart test
 
+  dart-tflite:
+    # Android 로더·LiteRT 어댑터(별도 패키지, Flutter 필요). 테스트는 가짜 런타임이라 네이티브 라이브러리 없이 돈다
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/dart/sueori_scoring_tflite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1  # 로컬 검증 버전과 같게 고정
+      - run: flutter pub get
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+
   swift:
-    runs-on: macos-latest
+    # 폴백 SDK는 Foundation·XCTest만 써서 Linux(공식 Swift 이미지)에서 돈다. 모델 로더(LiteRT)는 Package.swift가 Apple 호스트에서만 추가한다
+    runs-on: ubuntu-latest
+    container: swift:6.2
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test
+
+  swift-model:
+    # iOS 모델 로더 + LiteRT 어댑터(Apple 전용 xcframework) — 이 target만 macOS에서 돈다(CTO PR #25 조건)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test --filter SueoriScoringModelTests

@@ -1,0 +1,21 @@
+name: sueori_scoring_tflite
+description: 수어리 채점 SDK Android 모델 로더 + LiteRT 런타임 어댑터. 코어 sueori_scoring과 함께 쓴다.
+version: 0.2.0
+publish_to: none
+repository: https://github.com/su-eo-ri/sueori-AI
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sueori_scoring:
+    path: ../sueori_scoring
+  crypto: 3.0.6
+  flutter_litert: 4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

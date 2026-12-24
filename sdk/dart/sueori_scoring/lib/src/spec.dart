@@ -3,7 +3,7 @@
 library;
 
 const String specVersion = 'ai-io-v1';
-const String sdkVersion = '0.1.0';
+const String sdkVersion = '0.2.0';
 
 const int numLandmarks = 21;
 const int features = 63;

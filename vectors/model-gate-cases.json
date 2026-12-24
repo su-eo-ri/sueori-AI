@@ -1,0 +1,1493 @@
+{
+ "spec_version": "ai-io-v1",
+ "description": "SDK 0.2 모델 사용 판단(스펙 §7·§7.0·§7.1)과 모델 점수(§6). 세 SDK(TS·Dart·Swift)가 같은 결과를 내야 한다. 손으로 정한 케이스(합성)이며 판단 순서: enable_model → load_error → 매니페스트·labels 없음 → spec_version → labels.model_version·temperature → 전역·플랫폼 enabled → min_app_version → disabled_words → labels에 없는 단어",
+ "score_tolerance": 1e-09,
+ "gate": [
+  {
+   "name": "ios_use_model",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": true,
+    "index": 0,
+    "temperature": 1.5,
+    "model_version": "v0.0.0-test"
+   }
+  },
+  {
+   "name": "android_app_version_equal",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "android",
+   "app_version": "1.2.0",
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": true,
+    "index": 0,
+    "temperature": 1.5,
+    "model_version": "v0.0.0-test"
+   }
+  },
+  {
+   "name": "android_app_version_numeric_not_lexical",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "android",
+   "app_version": "1.10.0",
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": true,
+    "index": 0,
+    "temperature": 1.5,
+    "model_version": "v0.0.0-test"
+   }
+  },
+  {
+   "name": "android_app_version_older",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "android",
+   "app_version": "1.1.9",
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "app_version"
+   }
+  },
+  {
+   "name": "android_app_version_missing",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "android",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "app_version"
+   }
+  },
+  {
+   "name": "android_app_version_unparsable",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "android",
+   "app_version": "1.2.0-beta",
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "app_version"
+   }
+  },
+  {
+   "name": "web_platform_disabled",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "web",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_disabled"
+   }
+  },
+  {
+   "name": "global_disabled",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": false,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_disabled"
+   }
+  },
+  {
+   "name": "platform_artifact_missing",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_disabled"
+   }
+  },
+  {
+   "name": "word_disabled",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/sister",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "word_disabled"
+   }
+  },
+  {
+   "name": "word_not_in_model",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/brother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "word_not_in_model"
+   }
+  },
+  {
+   "name": "other_class_is_not_a_word",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "other",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "word_not_in_model"
+   }
+  },
+  {
+   "name": "enable_model_false",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": false,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_disabled"
+   }
+  },
+  {
+   "name": "enable_model_false_wins_over_load_error",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": false,
+   "load_error": "sha_mismatch",
+   "expect": {
+    "use": false,
+    "reason": "model_disabled"
+   }
+  },
+  {
+   "name": "load_error_sha_mismatch",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": "sha_mismatch",
+   "expect": {
+    "use": false,
+    "reason": "sha_mismatch"
+   }
+  },
+  {
+   "name": "load_error_load_failed",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": "load_failed",
+   "expect": {
+    "use": false,
+    "reason": "load_failed"
+   }
+  },
+  {
+   "name": "manifest_missing",
+   "manifest": null,
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_not_configured"
+   }
+  },
+  {
+   "name": "labels_missing",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": null,
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "model_not_configured"
+   }
+  },
+  {
+   "name": "manifest_spec_mismatch",
+   "manifest": {
+    "spec_version": "ai-io-v0",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "spec_mismatch"
+   }
+  },
+  {
+   "name": "labels_spec_mismatch",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v0",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "spec_mismatch"
+   }
+  },
+  {
+   "name": "spec_mismatch_wins_over_disabled",
+   "manifest": {
+    "spec_version": "ai-io-v0",
+    "model_version": "v0.0.0-test",
+    "enabled": false,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "spec_mismatch"
+   }
+  },
+  {
+   "name": "labels_model_version_mismatch",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.1-other",
+    "temperature": 1.5,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "load_failed"
+   }
+  },
+  {
+   "name": "temperature_not_positive",
+   "manifest": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "enabled": true,
+    "labels_url": "https://example.invalid/models/v0.0.0-test/labels.json",
+    "labels_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "disabled_words": [
+     {
+      "word_key": "family/sister",
+      "word_id": null
+     }
+    ],
+    "artifacts": {
+     "web": {
+      "url": "https://example.invalid/models/v0.0.0-test/web/model.json",
+      "enabled": false,
+      "files": []
+     },
+     "android": {
+      "url": "https://example.invalid/models/v0.0.0-test/android/model.tflite",
+      "files": [],
+      "min_app_version": "1.2.0"
+     },
+     "ios": {
+      "url": "https://example.invalid/models/v0.0.0-test/ios/model.tflite",
+      "files": []
+     }
+    }
+   },
+   "labels": {
+    "spec_version": "ai-io-v1",
+    "model_version": "v0.0.0-test",
+    "temperature": 0,
+    "labels": [
+     {
+      "index": 0,
+      "word_key": "family/mother",
+      "word_id": null
+     },
+     {
+      "index": 1,
+      "word_key": "family/sister",
+      "word_id": null
+     },
+     {
+      "index": 2,
+      "word_key": null,
+      "word_id": null,
+      "name": "other"
+     }
+    ]
+   },
+   "platform": "ios",
+   "app_version": null,
+   "word_key": "family/mother",
+   "enable_model": true,
+   "load_error": null,
+   "expect": {
+    "use": false,
+    "reason": "load_failed"
+   }
+  }
+ ],
+ "score": [
+  {
+   "name": "clear_pass",
+   "logits": [
+    5.0,
+    0.0,
+    -1.0
+   ],
+   "temperature": 1.0,
+   "target": 0,
+   "expected_score": 99.08674725821726,
+   "expected_pass": true
+  },
+  {
+   "name": "argmax_target",
+   "logits": [
+    2.0,
+    0.5,
+    -1.0
+   ],
+   "temperature": 1.5,
+   "target": 0,
+   "expected_score": 66.52409557748219,
+   "expected_pass": false
+  },
+  {
+   "name": "non_argmax_target",
+   "logits": [
+    2.0,
+    0.5,
+    -1.0
+   ],
+   "temperature": 1.5,
+   "target": 1,
+   "expected_score": 24.472847105479765,
+   "expected_pass": false
+  },
+  {
+   "name": "sharp_temperature",
+   "logits": [
+    3.0,
+    2.9,
+    -4.0
+   ],
+   "temperature": 0.25,
+   "target": 1,
+   "expected_score": 40.131233988738174,
+   "expected_pass": false
+  },
+  {
+   "name": "large_logits_stable",
+   "logits": [
+    1000.0,
+    999.0,
+    0.0
+   ],
+   "temperature": 1.0,
+   "target": 0,
+   "expected_score": 73.10585786300048,
+   "expected_pass": false
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 
 public enum Spec {
     public static let specVersion = "ai-io-v1"
-    public static let sdkVersion = "0.1.0"
+    public static let sdkVersion = "0.2.0"
 
     public static let numLandmarks = 21
     public static let features = 63
