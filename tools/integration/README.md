@@ -21,7 +21,7 @@ cd build/integration/site && python3 -m http.server 8765 --bind 0.0.0.0
 cp tools/integration/ios/IntegrationTests.swift sdk/swift/Tests/SueoriScoringModelTests/
 xcodebuild test -scheme SueoriScoring-Package -only-testing:SueoriScoringModelTests/IntegrationTests \
   -destination 'platform=iOS Simulator,id=<시뮬레이터 UDID>'   # xcrun simctl list devices available
-rm sdk/swift/Tests/SueoriScoringModelTests/IntegrationTests.swift   # CI에서 돌지 않게 반드시 지운다
+rm sdk/swift/Tests/SueoriScoringModelTests/IntegrationTests.swift   # 로컬 swift test에 섞이지 않게 지운다(.gitignore가 커밋은 막는다)
 ```
 
 macOS에서는 `swift test --filter IntegrationTests`로도 돈다. 시뮬레이터는 호스트의 `127.0.0.1:8765`에 접근한다.
