@@ -1,5 +1,5 @@
-# ci가 macOS arm64 호스티드 러너 용량 부족으로 취소되면(15분간 러너 미할당 → step 0개로 cancelled) 1회만 자동 재실행한다.
-# 실제 실패(step이 돈 job의 failure/cancelled)는 재실행하지 않는다. CTO 2026-12-23, 사용자 승인.
+# ci가 macOS arm64 호스티드 러너 용량 부족으로 취소되면(15분간 러너 미할당 → step 0개로 cancelled) 최대 2회 자동 재실행한다(attempt 1·2가 끝났을 때).
+# 실제 실패(step이 돈 job의 failure/cancelled)는 재실행하지 않는다. CTO 2026-12-23, 사용자 승인. 재시도 2회로 확대 2026-12-24(#35).
 # 주의: workflow_run은 기본 브랜치(main)에 있는 이 파일로만 동작한다 → develop 머지 후 다음 release부터 적용.
 # 코드를 체크아웃하지 않고 run id로 재실행 API만 부르므로 fork PR의 ci에 대해서도 신뢰할 수 없는 코드를 실행하지 않는다.
 name: ci-retry
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   retry:
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
     runs-on: ubuntu-latest
     steps:
       - name: 러너 미할당으로 취소된 job만 있으면 재실행
@@ -22,8 +22,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100")
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100")
           bad=$(jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]' <<<"$jobs")
           echo "성공하지 않은 job: $(jq -c 'map({name, conclusion, steps: (.steps | length)})' <<<"$bad")"
           # 성공하지 않은 job이 전부 "cancelled + step 0개"(러너 미할당)일 때만 재실행
